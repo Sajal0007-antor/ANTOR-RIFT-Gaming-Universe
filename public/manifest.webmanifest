@@ -1,0 +1,25 @@
+
+{
+  "id": "/",
+  "name": "ANTOR RIFT Gaming Universe",
+  "short_name": "ANTOR RIFT",
+  "description": "ANTOR RIFT Gaming Universe - Gaming, Community and Updates",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
