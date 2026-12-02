@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    // Public website content
+    match /games/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /giveaways/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /announcements/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /site/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public submissions: create only; only admins can review them.
+    match /applications/{id} {
+      allow create: if request.resource.data.keys().hasAll(['name','email','game','status','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.game is string
+        && request.resource.data.game.size() <= 100;
+      allow read, update, delete: if isAdmin();
+    }
+    match /giveawayEntries/{id} {
+      allow create: if request.resource.data.keys().hasAll(['giveawayId','name','email','discord','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.email is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Admin membership must be created manually in Firebase Console.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
